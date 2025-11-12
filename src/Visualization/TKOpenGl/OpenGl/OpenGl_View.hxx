@@ -89,7 +89,12 @@ public:
   Standard_EXPORT virtual Handle(Aspect_Window) Window() const Standard_OVERRIDE;
 
   //! Returns True if the window associated to the view is defined.
-  virtual Standard_Boolean IsDefined() const Standard_OVERRIDE { return !myWindow.IsNull(); }
+  virtual Standard_Boolean IsDefined() const Standard_OVERRIDE { return !myWindow.IsNull() || myIsExternalFBO; }
+
+  //! Enable external FBO mode (rendering without window).
+  //! When enabled, IsDefined() returns True even without a window,
+  //! allowing rendering to externally-managed framebuffers (Qt/QML, GLFW, etc.).
+  void SetExternalFBO(Standard_Boolean theIsExternal) { myIsExternalFBO = theIsExternal; }
 
   //! Handle changing size of the rendering window.
   Standard_EXPORT virtual void Resized() Standard_OVERRIDE;
@@ -488,6 +493,7 @@ protected:
   Handle(OpenGl_Workspace) myWorkspace;
   Handle(OpenGl_Caps)      myCaps;
   Standard_Boolean         myWasRedrawnGL;
+  Standard_Boolean         myIsExternalFBO = Standard_False;  //!< External FBO mode flag
 
   Handle(Graphic3d_SequenceOfHClipPlane) myClipPlanes;
   gp_XYZ                                 myLocalOrigin;
